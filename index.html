@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百家樂雙軌算牌系統</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --dark-bg: #0B0E14;
+            --panel-bg: #1A1F2B;
+            --player-blue: #1E90FF;
+            --banker-red: #FF3B30;
+            --tie-green: #34C759;
+            --text-main: #FFFFFF;
+            --text-muted: #8E8E93;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Microsoft JhengHei', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            color: var(--gold-light);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .input-section {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .side {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .side.player { border: 2px solid var(--player-blue); box-shadow: 0 0 15px rgba(30, 144, 255, 0.1) inset; }
+        .side.banker { border: 2px solid var(--banker-red); box-shadow: 0 0 15px rgba(255, 59, 48, 0.1) inset; }
+
+        .side h2 { margin-top: 0; font-size: 1.5rem; }
+        .side.player h2 { color: var(--player-blue); }
+        .side.banker h2 { color: var(--banker-red); }
+
+        .card-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        select {
+            background-color: #2A3143;
+            color: white;
+            border: 1px solid var(--gold);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+
+        button:active { transform: scale(0.98); }
+        button:hover { box-shadow: 0 0 15px rgba(212, 175, 55, 0.6); }
+        button.reset { background: #333; color: #FFF; border: 1px solid #555; }
+
+        .prediction-board {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .pred-box {
+            background-color: #000;
+            border: 1px solid var(--gold);
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 150px;
+        }
+
+        .pred-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .text-player { color: var(--player-blue); }
+        .text-banker { color: var(--banker-red); }
+        .text-none { color: var(--text-muted); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th { color: var(--gold); font-weight: normal; }
+        
+        .acc-true { color: var(--tie-green); font-weight: bold; }
+        .acc-false { color: var(--banker-red); font-weight: bold; }
+        .acc-tie { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <h1>百家樂雙軌算牌系統</h1>
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-title">輸入本局開牌結果</div>
+            <div class="input-section">
+                <div class="side player">
+                    <h2>閒家 (Player)</h2>
+                    <div class="card-inputs">
+                        <select id="p1"></select>
+                        <select id="p2"></select>
+                        <select id="p3"></select>
+                    </div>
+                </div>
+                <div class="side banker">
+                    <h2>莊家 (Banker)</h2>
+                    <div class="card-inputs">
+                        <select id="b1"></select>
+                        <select id="b2"></select>
+                        <select id="b3"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button onclick="calculateRound()">送出並計算下局預測</button>
+                <button class="reset" onclick="resetShoe()">重新開局</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">下局預測指標</div>
+            <div class="prediction-board">
+                <div class="pred-box">
+                    <div>跑牌值公式</div>
+                    <div id="pred-sys1" class="pred-value text-none">等待輸入</div>
+                </div>
+                <div class="pred-box">
+                    <div>矩陣公式</div>
+                    <div id="pred-sys2" class="pred-value text-none">等待輸入</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">開牌歷史與準確度紀錄</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>局數</th>
+                        <th>開牌結果</th>
+                        <th>跑牌準度</th>
+                        <th>矩陣準度</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 初始化撲克牌選單
+        const cards = ['空', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const selects = ['p1', 'p2', 'p3', 'b1', 'b2', 'b3'];
+        
+        selects.forEach(id => {
+            const el = document.getElementById(id);
+            cards.forEach(card => {
+                let option = document.createElement('option');
+                option.value = card === '空' ? '' : card;
+                option.text = card;
+                el.appendChild(option);
+            });
+        });
+
+        // 系統狀態變數
+        let roundCount = 0;
+        let lastPredictionSys1 = null;
+        let lastPredictionSys2 = null;
+        let historyData = [];
+
+        // 數值轉換函式
+        function getCardValue(card) {
+            if (!card) return 0;
+            if (card === 'A') return 1;
+            if (['10', 'J', 'Q', 'K'].includes(card)) return 0;
+            return parseInt(card);
+        }
+
+        function isPublicCard(card) {
+            return ['10', 'J', 'Q', 'K'].includes(card);
+        }
+
+        function getBaccaratPoint(cardArray) {
+            let sum = cardArray.reduce((acc, card) => acc + getCardValue(card), 0);
+            return sum % 10;
+        }
+
+        function formatDisplay(result) {
+            if (result === 'Player') return '<span class="text-player">閒</span>';
+            if (result === 'Banker') return '<span class="text-banker">莊</span>';
+            if (result === 'Tie') return '<span class="text-tie">和</span>';
+            return '<span class="text-none">不預測</span>';
+        }
+
+        // 核心計算函式
+        function calculateRound() {
+            // 取得輸入值
+            const pCards = [document.getElementById('p1').value, document.getElementById('p2').value, document.getElementById('p3').value].filter(v => v !== '');
+            const bCards = [document.getElementById('b1').value, document.getElementById('b2').value, document.getElementById('b3').value].filter(v => v !== '');
+
+            // 防呆：前兩張牌必填
+            if (pCards.length < 2 || bCards.length < 2) {
+                alert("請至少輸入莊閒各兩張牌！");
+                return;
+            }
+
+            roundCount++;
+            
+            // 1. 計算本局實際勝負
+            const pPoint = getBaccaratPoint(pCards);
+            const bPoint = getBaccaratPoint(bCards);
+            let actualWinner = 'Tie';
+            if (pPoint > bPoint) actualWinner = 'Player';
+            if (bPoint > pPoint) actualWinner = 'Banker';
+
+            // 2. 驗證上一局的預測準確度
+            let acc1HTML = '-';
+            let acc2HTML = '-';
+            
+            if (roundCount > 1) {
+                if (actualWinner === 'Tie') {
+                    acc1HTML = '<span class="acc-tie">和局(退)</span>';
+                    acc2HTML = '<span class="acc-tie">和局(退)</span>';
+                } else {
+                    if (lastPredictionSys1 === 'None') {
+                        acc1HTML = '-';
+                    } else {
+                        acc1HTML = (lastPredictionSys1 === actualWinner) ? '<span class="acc-true">✔ 準</span>' : '<span class="acc-false">✘ 錯</span>';
+                    }
+
+                    if (lastPredictionSys2 === 'None') {
+                        acc2HTML = '-';
+                    } else {
+                        acc2HTML = (lastPredictionSys2 === actualWinner) ? '<span class="acc-true">✔ 準</span>' : '<span class="acc-false">✘ 錯</span>';
+                    }
+                }
+                
+                // 更新上一筆歷史紀錄的準確度
+                historyData[historyData.length - 1].acc1 = acc1HTML;
+                historyData[historyData.length - 1].acc2 = acc2HTML;
+            }
+
+            // 3. 計算跑牌值系統 (預測下一局)
+            let sys1Pred = 'None';
+            const runningVal = pPoint + bPoint;
+            
+            if (runningVal > 0) {
+                let basePred = (runningVal >= 1 && runningVal <= 9) ? 'Player' : 'Banker';
+                
+                const has3rdCard = pCards.length === 3 || bCards.length === 3;
+                const isNatural = (pCards.length === 2 && bCards.length === 2) && (pPoint >= 8 || bPoint >= 8);
+                const publicCount = [...pCards, ...bCards].filter(isPublicCard).length;
+                
+                const condA = isNatural && (publicCount === 0);
+                const condB = has3rdCard;
+                
+                if (condA || condB) {
+                    sys1Pred = (basePred === 'Player') ? 'Banker' : 'Player'; // 翻邊
+                } else {
+                    sys1Pred = basePred; // 維持
+                }
+            }
+
+            // 4. 計算矩陣系統 (預測下一局)
+            let sys2Pred = 'None';
+            // 矩陣計算純點數總和 (10,J,Q,K為0)
+            const pSumRaw = pCards.reduce((acc, card) => acc + getCardValue(card), 0);
+            const bSumRaw = bCards.reduce((acc, card) => acc + getCardValue(card), 0);
+            const diff = pSumRaw - bSumRaw;
+            
+            const totalPublicCount = [...pCards, ...bCards].filter(isPublicCard).length;
+            const pubSign = (totalPublicCount % 2 === 0) ? 1 : -1; // 偶數或0張為正極(+1)，奇數張為負極(-1)
+            
+            let finalMatrixSign = 0;
+            if (diff === 0) {
+                finalMatrixSign = pubSign; // 莊閒差為0，直接套用公牌正負極
+            } else {
+                const diffSign = diff > 0 ? 1 : -1;
+                finalMatrixSign = diffSign * pubSign; // 正負相乘
+            }
+            
+            sys2Pred = finalMatrixSign > 0 ? 'Player' : 'Banker';
+
+            // 5. 更新畫面與歷史紀錄
+            document.getElementById('pred-sys1').innerHTML = formatDisplay(sys1Pred);
+            document.getElementById('pred-sys2').innerHTML = formatDisplay(sys2Pred);
+
+            historyData.push({
+                round: roundCount,
+                winner: actualWinner,
+                acc1: '等待開牌...',
+                acc2: '等待開牌...'
+            });
+
+            lastPredictionSys1 = sys1Pred;
+            lastPredictionSys2 = sys2Pred;
+
+            renderHistory();
+            
+            // 清空輸入框準備下一局
+            document.getElementById('p3').value = '';
+            document.getElementById('b3').value = '';
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+            // 反轉陣列，讓最新的一局顯示在最上面
+            [...historyData].reverse().forEach(data => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>第 ${data.round} 局</td>
+                    <td>${formatDisplay(data.winner)}</td>
+                    <td>${data.acc1}</td>
+                    <td>${data.acc2}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function resetShoe() {
+            if(confirm("確定要清除所有紀錄，重新開局嗎？")) {
+                roundCount = 0;
+                lastPredictionSys1 = null;
+                lastPredictionSys2 = null;
+                historyData = [];
+                document.getElementById('pred-sys1').innerHTML = '<span class="text-none">等待輸入</span>';
+                document.getElementById('pred-sys2').innerHTML = '<span class="text-none">等待輸入</span>';
+                renderHistory();
+                selects.forEach(id => document.getElementById(id).value = '');
+            }
+        }
+    </script>
+</body>
+</html>
